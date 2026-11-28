@@ -4,11 +4,10 @@ import { eventController } from './event.controller';
 
 const router = Router();
 
-// Create Event (Organizer only)
 router.post("/", auth("organizer"), eventController.createEvent);
-// Get All Events (Public)
 router.get("/", eventController.getAllEvents);
-// Get Single Event (Public)
 router.get("/:id", eventController.getSingleEvent);
+router.patch("/:id", auth("organizer"), eventController.updateEvent);
+router.delete("/:id", auth("organizer"), eventController.deleteEvent);
 
 export const eventRoute = router;
