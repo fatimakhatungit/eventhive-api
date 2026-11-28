@@ -1,66 +1,62 @@
+
 import type { NextFunction, Request, Response } from "express";
-import jwt, { type JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
+import config from "../config/db";
+import AppError from "../errors/AppError";
 import type { Role } from "../types";
 
 const auth = (...roles: Role[]) => {
-  return async (req: Request, res: Response, next: NextFunction) => {
+  return (req: Request, res: Response, next: NextFunction) => {
     try {
-      // console.log(roles); ["admin"]
-      // 1-> Check if the token exists
-      // 2-> Verify Token
-      // 3-> Check if the user exists
-      // 4-> Is the user status Active
+      const authHeader = req.headers.authorization;
 
-      //console.log(req.headers.authorization);
-      const token = req.headers.authorization;
+      if (!authHeader) {
+        throw new AppError(401, "You are not authorized!");
+      }
+
+      const token = authHeader.startsWith("Bearer ")
+        ? authHeader.split(" ")[1]
+        : authHeader;
+
       if (!token) {
-        return res.status(401).json({
-          success: false,
-          message: "Unauthorized access!!",
-        });
-      }
-        const decoded = jwt.verify(token as string, process.env.JWT_SECRET as string
-    ) as JwtPayload;
-      // console.log(decode);
-
-      const user = await pool.query(
-        `
-    SELECT * FROM users WHERE email=$1
-    `,
-        [decoded.email],
-      );
-      //   console.log(user.rows[0]);
-      if (user.rowCount === 0) {
-        return res.status(404).json({
-          success: false,
-          message: "User not found!!",
-        });
-      }
-      if (!user.rows[0].is_active) {
-        return res.status(403).json({
-          success: false,
-          message: "Forbidden!!",
-        });
+        throw new AppError(401, "Invalid token!");
       }
 
-      // roles = ["admin", "agent", "user"]
-      // user.role = "admin"
-      if (roles.length && !roles.includes(user.rows[0].role)) {
-        return res.status(401).json({
-          success: false,
-          message: "Unauthorized access!!",
-        });
+      const decoded = jwt.verify(
+        token,
+        config.jwt_secret,
+      ) as {
+        id: number;
+        role: Role;
+      };
+
+      if (
+        typeof decoded.id !== "number" ||
+        !["attendee", "organizer"].includes(decoded.role)
+      ) {
+        throw new AppError(401, "Invalid token payload!");
       }
 
-      //console.log(req);  req : { body : ""}
-      req.user = decoded;
-      //console.log(req);  req : { body : "", user : ""}
+      if (roles.length && !roles.includes(decoded.role)) {
+        throw new AppError(403, "Forbidden access!");
+      }
+
+      req.user = {
+        id: decoded.id,
+        role: decoded.role,
+      };
 
       next();
     } catch (error) {
-      next(error);
-    }
+  if (error instanceof AppError) {
+    next(error);
+  } else if (error instanceof jwt.JsonWebTokenError) {
+    next(new AppError(401, "Invalid or expired token!"));
+  } else {
+    next(error);
+  }
+}
   };
 };
 
-export default auth; 
+export default auth;
