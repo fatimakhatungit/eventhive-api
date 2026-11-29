@@ -16,6 +16,37 @@ const createBooking = async (req: Request, res: Response) => {
   });
 };
 
+const getMyBookings = async (req: Request, res: Response) => {
+  const result = await bookingService.getMyBookingsFromDB(
+    req.user!.id,
+  );
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Bookings retrieved successfully!",
+    data: result,
+  });
+};
+
+const cancelBooking = async (req: Request, res: Response) => {
+  const bookingId = Number(req.params.id);
+
+  const result = await bookingService.cancelBookingIntoDB(
+    bookingId,
+    req.user!.id,
+  );
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Booking cancelled successfully!",
+    data: result,
+  });
+};
+
 export const bookingController = {
   createBooking,
+  getMyBookings,
+  cancelBooking,
 };
