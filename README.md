@@ -290,7 +290,7 @@ https://eventhive-api-ebon.vercel.app/api/v1
 
 GitHub: https://github.com/fatimakhatungit
 
-Portfolio: https://fatima-khatun.vercel.app/
+Portfolio: https://fatima-nexus-mu.vercel.app/ 
 
 ## License
 
