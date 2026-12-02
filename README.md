@@ -295,3 +295,16 @@ Portfolio: https://fatima-khatun.vercel.app/
 ## License
 
 This project is developed for educational purposes as part of the Programming Hero Next Level Software Development with AI Engineering course.
+
+## 🎤 Technical Interview Video
+
+I have recorded the technical interview video for Assignment 2.
+
+**Interview Video Link:** [Watch Interview Video](https://drive.google.com/file/d/1V5-9Aw_CpCxukfcbjXsL_cY5F4vC7Njf/view?usp=sharing)
+
+**Topics Covered:**
+1. JWT Authentication Flow: How do JSON Web Tokens work for stateless authentication, and how do you securely verify them in Express middleware?
+
+**Interview Video Link:** [Watch Interview Video](https://drive.google.com/file/d/1Y55Qdtt1zf1zjUT9jn9EIrABfJIawHLn/view?usp=sharing)
+
+2. Role-Based Authorization: Explain how you implement role-based access control (RBAC) middleware to restrict event creation to organizer accounts versus attendee accounts.
