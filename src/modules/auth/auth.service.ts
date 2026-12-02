@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import jwt, { SignOptions } from "jsonwebtoken";
 import { pool } from "../../config/db";
 import config from "../../config/db";
 import AppError from "../../errors/AppError";
@@ -71,14 +71,15 @@ const loginUserIntoDB = async (payload: {
     id: user.id,
     role: user.role,
   };
+const options: SignOptions = {
+  expiresIn: "1d",
+};
 
-  const accessToken = jwt.sign(
-    jwtPayload,
-    config.jwt_secret,
-    {
-      expiresIn: config.jwt_expires_in as jwt.SignOptions["expiresIn"],
-    },
-  );
+const accessToken = jwt.sign(
+  jwtPayload,
+  config.jwt_secret,
+  options,
+);
 
   // Never return password
   const safeUser = {
